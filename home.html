@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manipal University Jaipur - College Hostel Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        
+        /* --- Global Styles (DARK THEME) --- */
+        :root {
+            --primary-color: #007bff; /* Brighter blue for better contrast on dark */
+            --secondary-color: #2a2a2e; /* Dark accent */
+            --dark-color: #e0e0e0;     /* Was dark, now light (for headings) */
+            --light-color: #1e1e1e;    /* Was light, now dark (for section bg) */
+            --text-color: #b0b0b0;      /* Was dark, now light (for body text) */
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #121212; /* Main darkest background */
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        h1, h2, h3 {
+            line-height: 1.3;
+            color: var(--dark-color); /* Light headings */
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--primary-color);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        img {
+            max-width: 100%;
+            border-radius: var(--border-radius);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            margin-top: -30px;
+            margin-bottom: 40px;
+            color: var(--text-color);
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background-color: #0069d9;
+        }
+
+        .btn-secondary {
+            background-color: #333; /* Darker button */
+            color: #fff;
+            border: 1px solid #555;
+        }
+        .btn-secondary:hover {
+            background-color: #444;
+        }
+
+        /* --- 1. Navigation Bar --- */
+        .navbar {
+            background-color: #1e1e1e; /* Dark navbar */
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark-color); /* Light logo text */
+        }
+
+        .navbar nav ul {
+            display: flex;
+            gap: 25px;
+        }
+
+        .navbar nav a {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-color); /* Light nav links */
+            transition: color 0.3s ease;
+        }
+
+        .navbar nav a:hover {
+            color: var(--primary-color);
+        }
+
+        /* --- 2. Hero Section --- */
+        .hero {
+            height: 85vh;
+            /* Using the muj-hero.jpg image you provided */
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url(images/backpic.jpg) no-repeat center center/cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #fff;
+            padding: 0 20px;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .hero-content p {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+        }
+
+        /* --- 3. Welcome Section --- */
+        .welcome {
+            padding: 60px 20px;
+            text-align: center;
+            max-width: 900px;
+        }
+
+        .welcome h2 {
+            font-size: 2.2rem;
+        }
+
+        .welcome p {
+            font-size: 1.1rem;
+        }
+
+        /* --- 4. Amenities Section --- */
+        .amenities-section {
+            padding: 60px 0;
+            background-color: var(--light-color); /* Dark section background */
+        }
+
+        .amenities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .amenity-card {
+            background-color: #242424; /* Dark card background */
+            border-radius: var(--border-radius);
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .amenity-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .amenity-card i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .amenity-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+
+        /* --- 5. Room Options Section --- */
+        .rooms-section {
+            padding: 60px 0;
+        }
+
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .room-card {
+            background-color: #242424; /* Dark card */
+            border: 1px solid #333; /* Dark border */
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+
+        .room-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+            border-bottom: 1px solid #333; /* Dark border */
+        }
+
+        .room-card h3 {
+            font-size: 1.5rem;
+            padding: 20px 20px 0 20px;
+        }
+        .room-card p {
+            padding: 0 20px 20px 20px;
+        }
+
+
+        /* --- 6. Testimonials Section --- */
+        .testimonials {
+            background-color: var(--secondary-color); /* Dark accent background */
+            padding: 60px 0;
+        }
+
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .testimonials blockquote {
+            background-color: #242424; /* Dark card */
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .testimonials blockquote p {
+            font-size: 1.1rem;
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+
+        .testimonials blockquote footer {
+            font-weight: 600;
+            color: var(--dark-color); /* Light text */
+        }
+
+        /* --- 7. Footer --- */
+        footer {
+            background-color: #1e1e1e; /* Dark footer */
+            color: #ccc;
+            padding: 60px 0 0 0;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .footer-col h3 {
+            color: #fff; /* Light heading */
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+
+        .footer-col p {
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-col ul li a {
+            color: #ccc;
+            transition: color 0.3s ease;
+        }
+
+        .footer-col ul li a:hover {
+            color: #fff;
+        }
+
+        .social-icons a {
+            color: #ccc;
+            font-size: 1.5rem;
+            margin-right: 15px;
+            transition: color 0.3s ease;
+        }
+
+        .social-icons a:hover {
+            color: var(--primary-color);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid #444;
+        }
+
+        /* --- Responsive Media Queries --- */
+
+        /* For tablets */
+        @media (max-width: 768px) {
+            .navbar .container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .navbar nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .testimonial-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* For mobile phones */
+        @media (max-width: 480px) {
+            .navbar .btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .hero-content {
+                padding: 0 10px;
+            }
+            
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .hero-content p {
+                font-size: 1.1rem;
+            }
+
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            .amenities-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .rooms-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .social-icons {
+                margin-bottom: 20px;
+            }
+        }
+    
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container">
+            <a href="#" class="logo">Manipal University Jaipur</a>
+            <nav>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#amenities">Amenities</a></li>
+                    <li><a href="#rooms">Rooms</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+            <a href="regis2.html" class="btn btn-primary">Apply Now</a>
+            <a href="login2.html" class="btn btn-secondary">  Login  </a>
+        </div>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Welcome to MUJ</h1>
+            <p>Your Home Away From Home at Manipal University Jaipur. Safe, Secure, and Vibrant.</p>
+            
+            
+        </div>
+    </section>
+
+    <section id="about" class="welcome container">
+        <h2>Experience the Best of College Life</h2>
+        <p>Welcome to [MUJ], the premier residential facility for students at [Manipal University Jaipur]. We are more than just a place to stay; we are a community. Our mission is to provide a safe, comfortable, and supportive environment that fosters academic success and personal growth.</p>
+    </section>
+
+    <section id="amenities" class="amenities-section">
+        <div class="container">
+            <h2>Our World-Class Facilities</h2>
+            <p class="section-subtitle">Everything you need for a comfortable and productive student life.</p>
+            
+            <div class="amenities-grid">
+                <div class="amenity-card">
+                    <i class="fa-solid fa-bed"></i>
+                    <h3>Fully-Furnished Rooms</h3>
+                    <p>Includes a bed, mattress, study table, chair, and a personal wardrobe with secure storage.</p>
+                </div>
+                <div class="amenity-card">
+                    <i class="fa-solid fa-wind"></i>
+                    <h3>AC & Non-AC Rooms</h3>
+                    <p>Choose from air-conditioned or non-air-conditioned rooms to suit your preference and budget.</p>
+                </div>
+                <div class="amenity-card">
+                    <i class="fa-solid fa-broom"></i>
+                    <h3>Professional Housekeeping</h3>
+                    <p>Regular cleaning services for all rooms and common areas to ensure a hygienic environment.</p>
+                </div>
+                
+                <div class="amenity-card">
+                    <i class="fa-solid fa-utensils"></i>
+                    <h3>Hygienic Mess Hall</h3>
+                    <p>Spacious dining hall serving nutritious and delicious breakfast, lunch, snacks, and dinner.</p>
+                </div>
+                <div class="amenity-card">
+                    <i class="fa-solid fa-glass-water"></i>
+                    <h3>Filtered RO Water</h3>
+                    <p>Multiple RO purified water coolers are available on every floor for safe drinking water 24/7.</p>
+                </div>
+                <div class="amenity-card">
+                    <i class="fa-solid fa-mug-saucer"></i>
+                    <h3>On-site Cafeteria</h3>
+                    <p>A convenient tuck shop and cafe for late-night snacks, coffee, and other essentials.</p>
+                </div>
+
+                <div class="amenity-card">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <h3>24/7 Manned Security</h3>
+                    <p>Professional security personnel and experienced wardens are on-site 24/7 to ensure safety.</p>
+                </div>
+                <div class="amenity-card">
+                    <i class="fa-solid fa-video"></i>
+                    <h3>CCTV Surveillance</h3>
+                    <p>All common areas, corridors, and entry/exit points are monitored for your complete security.</p>
+                </div>
+                <div class="amenity-card">
+                    <i class="fa-solid fa-fingerprint"></i>
+                    <h3>Biometric Access</h3>
+                    <p>Secure biometric entry ensures only registered residents and authorized staff can enter.</p>
+                </div>
+
+                <div class="amenity-card">
+                    <i class="fa-solid fa-dumbbell"></i>
+                    <h3>Modern Gymnasium</h3>
+                    <p>A well-equipped gym with treadmills, weights, and more, available for all residents.</p>
+                </div>
+                <div class="amenity-card">
+                    <i class="fa-solid fa-tv"></i>
+                    <h3>Common Room & TV Lounge</h3>
+                    <p>A large common area with seating, a large-screen TV, and board games for relaxation.</p>
+                </div>
+                <div class="amenity-card">
+                    <i class="fa-solid fa-book-open-reader"></i>
+                    <h3>Quiet Reading Room</h3>
+                    <p>A dedicated, silent space for studying and preparing for exams, separate from your room.</p>
+                </div>
+
+                <div class="amenity-card">
+                    <i class="fa-solid fa-wifi"></i>
+                    <h3>High-Speed Wi-Fi</h3>
+                    <p>24/7 high-speed internet access is available throughout the entire hostel complex.</p>
+                </div>
+                <div class="amenity-card">
+                    <i class="fa-solid fa-bolt"></i>
+                    <h3>24/7 Power Backup</h3>
+                    <p>Full generator backup ensures you are never without light, fans, or Wi-Fi during power cuts.</p>
+                </div>
+                <div class="amenity-card">
+                    <i class="fa-solid fa-jug-detergent"></i>
+                    <h3>In-House Laundry</h3>
+                    <p>Affordable and convenient laundry services with industrial-grade washers and dryers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="rooms" class="rooms-section container">
+        <h2>Room Options</h2>
+        <div class="rooms-grid">
+            <div class="room-card">
+                <img src="images/room11.jpeg" alt="Single Room">
+                <h3>Single Occupancy</h3>
+                <p>Maximum privacy, ample space. Ideal for focused study.</p>
+            </div>
+            <div class="room-card">
+                <img src="images/room2.avif" alt="Double Room">
+                <h3>Double Occupancy</h3>
+                <p>Share with a roommate. Our most popular and balanced option.</p>
+            </div>
+            <div class="room-card">
+                <img src="images/room3.jpeg" alt="Triple Room">
+                <h3>Triple Occupancy</h3>
+                <p>The most budget-friendly option. Great for making new friends.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="testimonials">
+        <div class="container">
+            <h2>What Our Residents Say</h2>
+            <div class="testimonial-grid">
+                <blockquote>
+                    <p>"Living at Manipal University Jaipur has been fantastic. The security is top-notch, and the mess food is surprisingly good! It feels like a second family."</p>
+                    <p>— Priya S., 3rd Year B.Tech</p>
+                </blockquote>
+                <blockquote>
+                    <p>"The 24/7 Wi-Fi and the quiet reading room were lifesavers during my exams. The wardens are very supportive and always available."</p>
+                    <p>— Rohan K., 2nd Year MBA</p>
+                </blockquote>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="container footer-grid">
+            <div class="footer-col">
+                <h3>Manipal University Jaipur</h3>
+                <p>MUJ</p>
+                <p>Dehmi kalan near bagru</p>
+                <p>jaipur,303007</p>
+            </div>
+            <div class="footer-col">
+                <h3>Contact Us</h3>
+                <p><strong>Warden's Office:</strong> +91-987-4561234</p>
+                <p><strong>Email:</strong> hostel@collegename.edu</p>
+            </div>
+            <div class="footer-col">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#rules">Rules & Regulations</a></li>
+                    <li><a href="mess.html">Mess Menu</a></li>
+                    <li><a href="#contact-warden">Contact Warden</a></li>
+                    <li><a href="#apply">Apply Now</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Follow Us</h3>
+                <div class="social-icons">
+                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 MUJ. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Dashboard - [College Name]</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* --- Global Styles (DARK THEME) --- */
+        :root {
+            --primary-color: #007bff; /* Brighter blue */
+            --secondary-color: #2a2a2e;
+            --dark-color: #e0e0e0;     
+            --light-color: #1e1e1e;    
+            --text-color: #b0b0b0;      
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #121212; 
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        h1, h2, h3, h4 {
+            line-height: 1.3;
+            color: var(--dark-color); 
+            margin-bottom: 15px;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--primary-color);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* --- 1. Navigation Bar --- */
+        .navbar {
+            background-color: #1e1e1e; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark-color); 
+        }
+
+        .navbar nav ul {
+            display: flex;
+            gap: 25px;
+        }
+
+        .navbar nav a {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-color); 
+            transition: color 0.3s ease;
+        }
+
+        .navbar nav a:hover {
+            color: var(--primary-color);
+        }
+        
+        .navbar nav a.active {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            margin: 5px;
+        }
+
+        .btn-primary-outline {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        .btn-primary-outline:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        /* --- Dashboard Specific Styles --- */
+        .dashboard-container {
+            padding: 40px 0;
+        }
+        
+        .dashboard-container h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+        }
+
+        .hostel-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Two equal columns */
+            gap: 40px;
+        }
+
+        .hostel-column h2 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #333;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .block-card {
+            background-color: #242424;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 25px;
+        }
+
+        .block-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .occupancy-stats h4 {
+            font-size: 1rem;
+            color: var(--dark-color);
+            margin-bottom: 15px;
+        }
+        
+        .occupancy-stats p {
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        .occupancy-stats p strong {
+            color: var(--dark-color);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background-color: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            text-align: center;
+            color: white;
+            font-size: 0.8rem;
+            line-height: 20px;
+            font-weight: 600;
+        }
+
+        .warden-details {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+        }
+
+        .warden-details h4 {
+            font-size: 1rem;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+        }
+        
+        .warden-details p {
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .warden-details p i {
+            margin-right: 10px;
+            color: var(--primary-color);
+            width: 15px; /* Aligns icons */
+        }
+        
+        /* --- Footer --- */
+        footer {
+            background-color: #1e1e1e; 
+            color: #ccc;
+            padding: 40px 0 20px 0;
+            margin-top: 60px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding: 20px 0;
+            border-top: 1px solid #444;
+            font-size: 0.9rem;
+        }
+
+        /* --- Responsive Media Queries --- */
+        
+        /* For tablets */
+        @media (max-width: 768px) {
+            .hostel-section {
+                grid-template-columns: 1fr; /* Stack columns on top of each other */
+            }
+        }
+
+        /* For mobile phones */
+        @media (max-width: 480px) {
+            .navbar .container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .navbar nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .dashboard-container h1 {
+                font-size: 2rem;
+            }
+            .hostel-column h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container">
+            <a href="home.html" class="logo">MUJ</a>
+            <nav>
+                <ul>
+                    <li><a href="home.html">Home</a></li>
+                    
+                    <li><a href="my_room.html">My Room</a></li>
+                    <li><a href="mess.html">Mess Menu</a></li>
+                    
+                </ul>
+            </nav>
+            <a href="home.html" class="btn btn-primary-outline">Log Out</a>
+        </div>
+    </header>
+
+    <main class="dashboard-container container">
+        <h1>Hostel Dashboard</h1>
+        
+        <div class="hostel-section">
+            
+            <div class="hostel-column" id="girls-hostels">
+                <h2><i class="fa-solid fa-person-dress"></i> Girls' Hostels</h2>
+
+                <div class="block-card">
+                    <h3>Block A - Lotus</h3>
+                    <div class="occupancy-stats">
+                        <h4>Occupancy Details</h4>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 95%;">95% Full</div>
+                        </div>
+                        <p><strong>Occupied:</strong> 190</p>
+                        <p><strong>Vacant:</strong> 10</p>
+                        <p><strong>Total Capacity:</strong> 200</p>
+                    </div>
+                    <div class="warden-details">
+                        <h4>Warden</h4>
+                        <p><i class="fa-solid fa-user"></i> Mrs. Priya Sharma</p>
+                        <p><i class="fa-solid fa-phone"></i> +91 98765 12345</p>
+                        <p><i class="fa-solid fa-envelope"></i> p.sharma@collegename.edu</p>
+                    </div>
+                </div>
+
+                <div class="block-card">
+                    <h3>Block B - Rose</h3>
+                    <div class="occupancy-stats">
+                        <h4>Occupancy Details</h4>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 80%;">80% Full</div>
+                        </div>
+                        <p><strong>Occupied:</strong> 240</p>
+                        <p><strong>Vacant:</strong> 60</p>
+                        <p><strong>Total Capacity:</strong> 300</p>
+                    </div>
+                    <div class="warden-details">
+                        <h4>Warden</h4>
+                        <p><i class="fa-solid fa-user"></i> Ms. Anita Verma</p>
+                        <p><i class="fa-solid fa-phone"></i> +91 98765 67890</p>
+                        <p><i class="fa-solid fa-envelope"></i> a.verma@collegename.edu</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hostel-column" id="boys-hostels">
+                <h2><i class="fa-solid fa-person"></i> Boys' Hostels</h2>
+
+                <div class="block-card">
+                    <h3>Block C - Ashoka</h3>
+                    <div class="occupancy-stats">
+                        <h4>Occupancy Details</h4>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 100%;">100% Full</div>
+                        </div>
+                        <p><strong>Occupied:</strong> 400</p>
+                        <p><strong>Vacant:</strong> 0</p>
+                        <p><strong>Total Capacity:</strong> 400</p>
+                    </div>
+                    <div class="warden-details">
+                        <h4>Warden</h4>
+                        <p><i class="fa-solid fa-user"></i> Mr. Rajesh Singh</p>
+                        <p><i class="fa-solid fa-phone"></i> +91 91234 56789</p>
+                        <p><i class="fa-solid fa-envelope"></i> r.singh@collegename.edu</p>
+                    </div>
+                </div>
+
+                <div class="block-card">
+                    <h3>Block D - Vivekananda</h3>
+                    <div class="occupancy-stats">
+                        <h4>Occupancy Details</h4>
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: 70%;">70% Full</div>
+                        </div>
+                        <p><strong>Occupied:</strong> 210</p>
+                        <p><strong>Vacant:</strong> 90</p>
+                        <p><strong>Total Capacity:</strong> 300</p>
+                    </div>
+                    <div class="warden-details">
+                        <h4>Warden</h4>
+                        <p><i class="fa-solid fa-user"></i> Mr. Arun Kumar</p>
+                        <p><i class="fa-solid fa-phone"></i> +91 91234 98765</p>
+                        <p><i class="fa-solid fa-envelope"></i> a.kumar@collegename.edu</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer>
+        <div class="container footer-grid">
+            <div class="footer-col">
+                <h3>Manipal University Jaipur</h3>
+                <p>[College Name]</p>
+                <p>Hostel Management Portal</p>
+            </div>
+             <div class="footer-col">
+                <h3>Contact Us</h3>
+                <p><strong>Chief Warden:</strong> +91-XXX-XXXXXXX</p>
+                <p><strong>Email:</strong> chiefwarden@collegename.edu</p>
+            </div>
+            <div class="footer-col">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#rules">Rules & Regulations</a></li>
+                    <li><a href="#mess">Mess Menu</a></li>
+                    <li><a href="#contact-warden">Contact Warden</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 [College Name]. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

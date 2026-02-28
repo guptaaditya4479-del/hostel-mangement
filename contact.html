@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Hostel Portal</title>
+    <!-- Font Awesome for icons (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* --- Global Styles (DARK THEME) --- */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #2a2a2e;
+            --dark-color: #e0e0e0;     
+            --light-color: #1e1e1e;    
+            --text-color: #b0b0b0;      
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            --border-color: #444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #121212; 
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        h1, h2, h3, h4 {
+            line-height: 1.3;
+            color: var(--dark-color); 
+            margin-bottom: 15px;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--primary-color);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* --- 1. Navigation Bar --- */
+        .navbar {
+            background-color: #1e1e1e; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark-color); 
+        }
+
+        .navbar nav ul {
+            display: flex;
+            gap: 25px;
+        }
+
+        .navbar nav a {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-color); 
+            transition: color 0.3s ease;
+        }
+
+        .navbar nav a:hover {
+            color: var(--primary-color);
+        }
+        
+        .navbar nav a.active {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        /* --- Buttons --- */
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            margin: 5px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+        .btn-primary:hover { background-color: #0069d9; }
+        
+        .btn-primary-outline {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        .btn-primary-outline:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+
+        /* --- Main Page Styles --- */
+        .main-container {
+            padding: 40px 0;
+        }
+        
+        .main-container h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+        }
+        
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr; /* Form takes slightly more space */
+            gap: 40px;
+            background-color: var(--light-color);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+        
+        .contact-form h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+        
+        /* Form */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background-color: #2a2a2e;
+            color: var(--dark-color);
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+        
+        .form-group textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+        
+        /* Contact Info & Map */
+        .contact-info h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+        
+        .map-wrapper {
+            width: 100%;
+            height: 300px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+        
+        .map-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+        
+        .info-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box i {
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-top: 5px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .info-box p {
+            margin: 0;
+            line-height: 1.7;
+        }
+        .info-box p strong {
+            color: var(--dark-color);
+            display: block;
+            font-size: 1.1rem;
+        }
+        
+        
+        /* --- Footer --- */
+        footer {
+            background-color: #1e1e1e; 
+            color: #ccc;
+            padding: 40px 0 20px 0;
+            margin-top: 60px;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            font-size: 0.9rem;
+        }
+
+        /* --- Responsive Media Queries --- */
+        @media (max-width: 900px) {
+            .contact-grid {
+                grid-template-columns: 1fr; /* Stack columns on tablets/mobile */
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar .container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .navbar nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .main-container h1 {
+                font-size: 2rem;
+            }
+            .contact-grid {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Navigation Bar (Logged-In State) -->
+    <header class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">MUJ</a>
+            <nav>
+                <ul>
+                    <li><a href="home.html">Home</a></li>
+                    
+                    <li><a href="my_room.html">My Room</a></li>
+                    <li><a href="mess.html">Mess Menu</a></li>
+                    <li><a href="contact.html" class="active">Contact</a></li>
+                </ul>
+            </nav>
+            <a href="home.html" class="btn btn-primary-outline">Log Out</a>
+        </div>
+    </header>
+
+    <!-- 2. Main Content -->
+    <main class="main-container container">
+        <h1>Contact Us</h1>
+        
+        <div class="contact-grid">
+            
+            <!-- Contact Form -->
+            <div class="contact-form">
+                <h2>Send Us a Message</h2>
+                <p style="margin-bottom: 20px;">Have a question or concern? Fill out the form below, and we'll get back to you as soon as possible.</p>
+                
+                <!-- 
+                  IMPORTANT: Replace "YOUR_UNIQUE_ID" with your actual Formspree form ID.
+                  Go to formspree.io to create one.
+                -->
+                <form action="https://formspree.io/f/YOUR_UNIQUE_ID" method="POST">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+            </div>
+            
+            <!-- Map & Details -->
+            <div class="contact-info">
+                <h2>Our Location</h2>
+                <div class="map-wrapper">
+                    <!-- Google Maps Embed for Manipal University Jaipur -->
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3559.882410747445!2d75.5645517149957!3d26.84365318315758!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x396c4b1237c2d937%3A0x8846a5d487f394f4!2sManipal%20University%20Jaipur!5e0!3m2!1sen!2sin!4v1671234567890!5m2!1sen!2sin" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+                
+                <h2>Contact Details</h2>
+                
+                <div class="info-box">
+                    <i class="fa-solid fa-map-marker-alt"></i>
+                    <p>
+                        <strong>Address</strong>
+                        Manipal University Jaipur, Dehmi Kalan, Sanganer, Jaipur, Rajasthan 303007
+                    </p>
+                </div>
+                
+                <div class="info-box">
+                    <i class="fa-solid fa-phone"></i>
+                    <p>
+                        <strong>Chief Warden's Office</strong>
+                        +91-XXX-XXXXXXX
+                    </p>
+                </div>
+                
+                <div class="info-box">
+                    <i class="fa-solid fa-envelope"></i>
+                    <p>
+                        <strong>General Inquiries</strong>
+                        hostel@collegename.edu
+                    </p>
+                </div>
+
+            </div>
+            
+        </div>
+    </main>
+
+    <!-- 3. Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 [College Name]. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

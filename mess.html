@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mess Menu - Hostel Portal</title>
+    <!-- Font Awesome for icons (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* --- Global Styles (DARK THEME) --- */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #2a2a2e;
+            --dark-color: #e0e0e0;     
+            --light-color: #1e1e1e;    
+            --text-color: #b0b0b0;      
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #121212; 
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        h1, h2, h3, h4 {
+            line-height: 1.3;
+            color: var(--dark-color); 
+            margin-bottom: 15px;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--primary-color);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* --- 1. Navigation Bar --- */
+        .navbar {
+            background-color: #1e1e1e; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark-color); 
+        }
+
+        .navbar nav ul {
+            display: flex;
+            gap: 25px;
+        }
+
+        .navbar nav a {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-color); 
+            transition: color 0.3s ease;
+        }
+
+        .navbar nav a:hover {
+            color: var(--primary-color);
+        }
+        
+        .navbar nav a.active {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        /* --- Buttons --- */
+        .btn-primary-outline {
+            display: inline-block;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            margin: 5px;
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        .btn-primary-outline:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        /* --- Main Page Styles --- */
+        .main-container {
+            padding: 40px 0;
+        }
+        
+        .main-container h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .menu-week {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--text-color);
+            margin-bottom: 30px;
+        }
+
+        /* --- Menu Table Styles --- */
+        .menu-table-wrapper {
+            overflow-x: auto; /* Allows horizontal scroll on small screens */
+            background-color: #1e1e1e;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .menu-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px; /* Ensures table layout is not cramped */
+        }
+        
+        .menu-table th, 
+        .menu-table td {
+            padding: 20px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+            vertical-align: top;
+        }
+        
+        .menu-table th {
+            background-color: #2a2a2e;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+        
+        .menu-table td:first-child strong {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .menu-table td ul {
+            margin: 0;
+            padding-left: 20px;
+            list-style-type: disc;
+        }
+        
+        .menu-table td ul li {
+            margin-bottom: 8px;
+        }
+        
+        /* This class will be added by JavaScript */
+        .current-day {
+            background-color: #2a2a2e;
+            border-left: 5px solid var(--primary-color);
+            border-right: 5px solid var(--primary-color);
+        }
+        
+        .current-day td:first-child strong {
+            color: #fff;
+        }
+
+
+        /* --- Footer --- */
+        footer {
+            background-color: #1e1e1e; 
+            color: #ccc;
+            padding: 40px 0 20px 0;
+            margin-top: 60px;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            font-size: 0.9rem;
+        }
+
+        /* --- Responsive Media Queries --- */
+        @media (max-width: 480px) {
+            .navbar .container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .navbar nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .main-container h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Navigation Bar (Logged-In State) -->
+    <header class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">Manipal University Jaipur</a>
+            <nav>
+                <ul>
+                    <li><a href="home.html">Home</a></li>
+                    <li><a href="user_dashboard.html">Dashboard</a></li>
+                    <li><a href="my_room.html">My Room</a></li>
+                    <li><a href="mess.html" class="active">Mess Menu</a></li>
+                    
+                </ul>
+            </nav>
+            <a href="home.html" class="btn btn-primary-outline">Log Out</a>
+        </div>
+    </header>
+
+    <!-- 2. Main Content -->
+    <main class="main-container container">
+        <h1><i class="fa-solid fa-utensils"></i> Weekly Mess Menu</h1>
+        <p class="menu-week">Menu for: Nov 10, 2025 - Nov 16, 2025</p>
+        
+        <div class="menu-table-wrapper">
+            <table class="menu-table">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Breakfast (7:30 - 9:30)</th>
+                        <th>Lunch (12:30 - 2:30)</th>
+                        <th>Snacks (5:00 - 6:00)</th>
+                        <th>Dinner (7:30 - 9:30)</th>
+                    </tr>
+                </thead>
+                <tbody id="menu-body">
+                    <!-- Monday -->
+                    <tr>
+                        <td><strong>Monday</strong></td>
+                        <td>
+                            <ul>
+                                <li>Aloo Paratha</li>
+                                <li>Curd & Pickle</li>
+                                <li>Milk & Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Rajma Masala</li>
+                                <li>Jeera Rice</li>
+                                <li>Roti & Salad</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Samosa</li>
+                                <li>Green Chutney & Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Paneer Butter Masala</li>
+                                <li>Roti & Rice</li>
+                                <li>Gulab Jamun</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <!-- Tuesday -->
+                    <tr>
+                        <td><strong>Tuesday</strong></td>
+                        <td>
+                            <ul>
+                                <li>Idli Sambar</li>
+                                <li>Nariyal Chutney</li>
+                                <li>Milk & Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Chole Bhature</li>
+                                <li>Onion Salad</li>
+                                <li>Lassi</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Macaroni</li>
+                                <li>Coffee</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Kadhi Pakoda</li>
+                                <li>Rice & Roti</li>
+                                <li>Aloo Bhujia</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <!-- Wednesday -->
+                    <tr>
+                        <td><strong>Wednesday</strong></td>
+                        <td>
+                            <ul>
+                                <li>Poha</li>
+                                <li>Jalebi</li>
+                                <li>Milk & Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Dal Makhani</li>
+                                <li>Mix Veg</li>
+                                <li>Roti & Rice</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Bread Pakoda</li>
+                                <li>Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Veg. Fried Rice</li>
+                                <li>Manchurian</li>
+                                <li>Kheer</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <!-- Thursday -->
+                    <tr>
+                        <td><strong>Thursday</strong></td>
+                        <td>
+                            <ul>
+                                <li>Masala Dosa</li>
+                                <li>Sambar & Chutney</li>
+                                <li>Milk & Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Aloo Gobi</li>
+                                <li>Dal Fry</li>
+                                <li>Roti & Rice</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Bhel Puri</li>
+                                <li>Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Kofta Curry</li>
+                                <li>Roti & Rice</li>
+                                <li>Salad</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <!-- Friday -->
+                    <tr>
+                        <td><strong>Friday</strong></td>
+                        <td>
+                            <ul>
+                                <li>Upma</li>
+                                <li>Banana</li>
+                                <li>Milk & Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                This is a schema file that can be used to generate a test request to test this API.
+                                <li>Amritsari Chole</li>
+                                <li>Kulcha</li>
+                                <li>Rice & Salad</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Pasta (White Sauce)</li>
+                                <li>Coffee</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Mattar Paneer</li>
+                                <li>Dal Tadka</li>
+                                <li>Roti & Rice</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <!-- Saturday -->
+                    <tr>
+                        <td><strong>Saturday</strong></td>
+                        <td>
+                            <ul>
+                                <li>Sandwich (Veg)</li>
+                                <li>Boiled Eggs</li>
+                                <li>Milk & Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Mix Dal</li>
+                                <li>Aloo Jeera</li>
+                                <li>Roti & Rice</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Maggi</li>
+                                <li>Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Pav Bhaji</li>
+                                <li>Tawa Pulao</li>
+                                <li>Fruit Custard</li>
+                            </ul>
+                        </td>
+                    </tr>
+                    <!-- Sunday -->
+                    <tr>
+                        <td><strong>Sunday</strong></td>
+                        <td>
+                            <ul>
+                                <li>Poori Sabji</li>
+                                <li>Halwa</li>
+                                <li>Milk & Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Veg Biryani</li>
+                                <li>Raita</li>
+                                <li>Salad</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Kachori</li>
+                                <li>Imli Chutney & Tea</li>
+                            </ul>
+                        </td>
+                        <td>
+                            <ul>
+                                <li>Shahi Paneer</li>
+                                <li>Naan</li>
+                                <li>Rice & Ice Cream</li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <!-- 3. Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 [College Name]. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    
+    <!-- 4. Main JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Highlight Current Day ---
+            
+            // Array of day names matching the table
+            const days = [
+                'Sunday', 
+                'Monday', 
+                'Tuesday', 
+                'Wednesday', 
+                'Thursday', 
+                'Friday', 
+                'Saturday'
+            ];
+            
+            // Get today's day name
+            const todayName = days[new Date().getDay()];
+
+            // Get all rows from the table body
+            const rows = document.querySelectorAll('#menu-body tr');
+
+            // Loop through each row
+            rows.forEach(row => {
+                // Find the strong tag in the first cell
+                const dayCell = row.querySelector('td:first-child strong');
+                
+                if (dayCell) {
+                    // Check if the text matches today's name
+                    if (dayCell.innerText === todayName) {
+                        row.classList.add('current-day');
+                    }
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

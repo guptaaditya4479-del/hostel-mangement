@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Navigator Lite</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#4f46e5', // Indigo
+                        'secondary': '#10b981', // Emerald
+                        'accent': '#f59e0b', // Amber
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f7f9fc; font-family: 'Inter', sans-serif; }
+        .card { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06); transition: all 0.2s; }
+        .status-badge { padding: 0.25rem 0.6rem; border-radius: 9999px; font-weight: 600; font-size: 0.7rem; }
+    </style>
+</head>
+<body>
+
+<div id="app" class="min-h-screen p-4 md:p-8">
+    <!-- Header -->
+    <header class="mb-6 p-4 bg-white rounded-xl card flex justify-between items-center flex-wrap">
+        <h1 class="text-2xl font-bold text-primary">Hostel Navigator Lite</h1>
+        <div id="user-info" class="text-sm mt-2 sm:mt-0 text-gray-600 flex items-center">
+            <span id="display-user-id" class="mr-3">Loading...</span>
+            <span class="font-bold text-accent" id="display-role">Student</span>
+            <button id="role-switch-btn" class="ml-3 px-3 py-1 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition text-xs">Switch Role</button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left Column: Availability & Status -->
+        <section class="lg:col-span-1">
+            <div class="card bg-white p-6 rounded-xl">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">Room Availability</h2>
+                <p id="availability-summary" class="text-md font-medium mb-4 text-gray-600">Total Beds: Loading...</p>
+                <div id="room-grid" class="grid grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-2">
+                    <!-- Room/Bed Cards will be injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Requests & Admin Controls -->
+        <section class="lg:col-span-2 space-y-6">
+            
+            <!-- Student View: Forms -->
+            <div id="student-view" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Housekeeping Request Form -->
+                <div class="card bg-white p-6 rounded-xl">
+                    <h3 class="text-lg font-semibold text-secondary mb-3">Housekeeping Request</h3>
+                    <form id="housekeeping-form">
+                        <textarea id="hk-description" required placeholder="Describe the issue (e.g., broken light, dirty floor)" class="w-full p-2 mb-3 border border-gray-300 rounded-lg focus:ring-secondary focus:border-secondary text-sm"></textarea>
+                        <select id="hk-type" required class="w-full p-2 mb-4 border border-gray-300 rounded-lg focus:ring-secondary focus:border-secondary text-sm">
+                            <option value="Cleaning">General Cleaning</option>
+                            <option value="Repair">Maintenance/Repair</option>
+                            <option value="Pest Control">Pest Control</option>
+                        </select>
+                        <button type="submit" class="w-full py-2 bg-secondary text-white font-bold rounded-lg hover:bg-emerald-600 transition text-sm">Submit Housekeeping</button>
+                    </form>
+                </div>
+
+                <!-- Leave Application Form -->
+                <div class="card bg-white p-6 rounded-xl">
+                    <h3 class="text-lg font-semibold text-primary mb-3">Apply for Leave</h3>
+                    <form id="leave-form">
+                        <div class="flex space-x-2 mb-3">
+                            <input type="date" id="leave-start" required class="w-1/2 p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary text-sm">
+                            <input type="date" id="leave-end" required class="w-1/2 p-2 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary text-sm">
+                        </div>
+                        <textarea id="leave-reason" required placeholder="Reason for leave" class="w-full p-2 mb-4 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary text-sm"></textarea>
+                        <button type="submit" class="w-full py-2 bg-primary text-white font-bold rounded-lg hover:bg-indigo-600 transition text-sm">Submit Leave</button>
+                    </form>
+                </div>
+                
+                <!-- My Requests/Leaves History (Full Width) -->
+                <div class="md:col-span-2 card bg-white p-6 rounded-xl">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">My History</h2>
+                    <div id="my-history" class="space-y-3">
+                        <p class="text-gray-500 text-sm">No recent activity.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin View: Consolidated Requests Management -->
+            <div id="admin-view" class="hidden card bg-white p-6 rounded-xl">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4 border-b pb-2">Admin: Request Management</h2>
+                <div id="admin-request-queue" class="divide-y divide-gray-100">
+                    <p class="text-gray-500 py-2 text-sm">No pending requests or leaves to review.</p>
+                    <!-- All pending requests (HK and Leave) will be injected here -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Modal for Messages (replaces alert/confirm) -->
+    <div id="message-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-w-xs md:max-w-sm">
+            <h3 id="modal-title" class="text-xl font-bold mb-3 text-primary">Notification</h3>
+            <p id="modal-content" class="text-gray-700 mb-4"></p>
+            <button onclick="document.getElementById('message-modal').classList.add('hidden')" class="w-full py-2 bg-primary text-white font-bold rounded-lg hover:bg-indigo-600 transition">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Firebase SDKs and Application Logic -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, collection, query, where, onSnapshot, addDoc, updateDoc, setDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    setLogLevel('Debug');
+
+    // --- Global Canvas Variables ---
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-hostel-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { projectId: "demo-hostel-project" };
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    // --- State and Firebase Init ---
+    let app, db, auth;
+    let userId = null;
+    let isAuthReady = false;
+    let userRole = 'Student'; // Default role
+
+    const COLLECTIONS = {
+        ROOMS: `/artifacts/${appId}/public/data/rooms`,
+        REQUESTS: `/artifacts/${appId}/public/data/requests`,
+    };
+
+    // --- Utility Functions ---
+
+    function showMessage(title, message) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-content').textContent = message;
+        document.getElementById('message-modal').classList.remove('hidden');
+        document.getElementById('message-modal').classList.add('flex');
+    }
+
+    function toggleView(role) {
+        userRole = role;
+        const isAdmin = role === 'Admin';
+
+        document.getElementById('display-role').textContent = role;
+        document.getElementById('student-view').classList.toggle('hidden', isAdmin);
+        document.getElementById('admin-view').classList.toggle('hidden', !isAdmin);
+        
+        if (isAuthReady) {
+            // Re-run listeners on role change to update request views
+            setupRealtimeListeners(); 
+        }
+    }
+    
+    // Helper to find the current user's room/bed based on the global room data
+    function findUserRoom() {
+        if (window.hostelRooms && userId) {
+            return window.hostelRooms.find(r => r.occupantId === userId);
+        }
+        return null;
+    }
+
+
+    // --- Data Rendering Functions ---
+
+    function renderRooms(rooms) {
+        const roomGrid = document.getElementById('room-grid');
+        roomGrid.innerHTML = '';
+        
+        let totalBeds = 0;
+        let occupiedBeds = 0;
+
+        rooms.sort((a, b) => (a.room + a.bed).localeCompare(b.room + b.bed)).forEach(room => {
+            totalBeds++;
+            if (room.isOccupied) occupiedBeds++;
+
+            const isOccupied = room.isOccupied;
+            const bgColor = isOccupied ? 'bg-red-100 border-red-400' : 'bg-green-100 border-green-400';
+            const textColor = isOccupied ? 'text-red-700' : 'text-green-700';
+            const statusText = isOccupied ? `Occupied (${room.occupantName?.substring(0, 5)})` : 'Available';
+
+            const roomCard = document.createElement('div');
+            roomCard.className = `p-2 rounded-lg border-2 ${bgColor} text-center cursor-pointer transition hover:shadow-md card`;
+            roomCard.innerHTML = `
+                <div class="font-bold text-sm">${room.room}-${room.bed}</div>
+                <div class="text-xs ${textColor}">${statusText}</div>
+            `;
+            roomCard.onclick = () => handleRoomClick(room);
+            roomGrid.appendChild(roomCard);
+        });
+
+        document.getElementById('availability-summary').textContent = `Occupancy: ${occupiedBeds}/${totalBeds} beds occupied`;
+    }
+
+    function renderMyHistory(requests) {
+        const myHistory = document.getElementById('my-history');
+        const myRequests = requests.filter(r => r.studentId === userId).sort((a, b) => b.timestamp - a.timestamp);
+        myHistory.innerHTML = myRequests.length === 0 ? '<p class="text-gray-500 text-sm">No recent activity.</p>' : '';
+
+        myRequests.forEach(item => {
+            const isLeave = item.type === 'leave';
+            const statusColor = item.status === 'Approved' ? 'bg-secondary' : item.status === 'Rejected' ? 'bg-red-500' : 'bg-accent';
+            const title = isLeave ? `Leave (${item.startDate} to ${item.endDate})` : `${item.requestType} Request`;
+
+            const historyItem = document.createElement('div');
+            historyItem.className = 'p-3 border-b border-gray-100 flex justify-between items-center bg-gray-50 rounded-lg';
+            historyItem.innerHTML = `
+                <div>
+                    <span class="font-bold text-sm text-gray-800">${title} for Room ${item.room}</span>
+                    <p class="text-xs text-gray-500 mt-1">${isLeave ? item.reason : item.description}</p>
+                    <p class="text-xs text-gray-400">${new Date(item.timestamp).toLocaleDateString()}</p>
+                </div>
+                <span class="status-badge text-white ${statusColor}">${item.status}</span>
+            `;
+            myHistory.appendChild(historyItem);
+        });
+    }
+
+    function renderAdminRequests(requests) {
+        const queue = document.getElementById('admin-request-queue');
+        
+        // Filter for pending/in-progress Housekeeping AND pending Leave applications
+        const pendingItems = requests.filter(r => 
+            (r.type === 'housekeeping' && (r.status === 'Pending' || r.status === 'In Progress')) || 
+            (r.type === 'leave' && r.status === 'Pending')
+        ).sort((a, b) => a.timestamp - b.timestamp);
+
+        queue.innerHTML = pendingItems.length === 0 ? '<p class="text-gray-500 py-2 text-sm">No pending requests or leaves to review.</p>' : '';
+
+        pendingItems.forEach(request => {
+            const isLeave = request.type === 'leave';
+            const statusColor = isLeave ? 'bg-primary' : (request.status === 'In Progress' ? 'bg-accent' : 'bg-red-500');
+            const title = isLeave ? `LEAVE: ${request.studentName}` : `HK: ${request.requestType} (Room ${request.room})`;
+            const detail = isLeave ? `Reason: ${request.reason}` : `Description: ${request.description}`;
+
+            const actionButtons = isLeave 
+                ? `
+                    <button class="action-btn approve-btn px-2 py-1 text-xs rounded-lg bg-green-600 text-white hover:bg-green-700" data-id="${request.id}" data-type="leave" data-status="Approved">Approve</button>
+                    <button class="action-btn reject-btn px-2 py-1 text-xs rounded-lg bg-red-600 text-white hover:bg-red-700" data-id="${request.id}" data-type="leave" data-status="Rejected">Reject</button>
+                `
+                : `
+                    <button class="action-btn hk-status-btn px-2 py-1 text-xs rounded-lg bg-secondary text-white hover:bg-emerald-600" data-id="${request.id}" data-status="${request.status}">
+                        ${request.status === 'Pending' ? 'Start Task' : 'Complete'}
+                    </button>
+                `;
+
+            const requestItem = document.createElement('div');
+            requestItem.className = 'py-3 flex justify-between items-start';
+            requestItem.innerHTML = `
+                <div class="flex-grow">
+                    <div class="font-bold text-gray-800">${title}</div>
+                    <p class="text-xs text-gray-600">${detail.substring(0, 100)}</p>
+                    <p class="text-xs text-gray-400">Room ${request.room} | ID: ${request.studentId.substring(0, 8)}</p>
+                </div>
+                <div class="flex flex-col space-y-2 ml-4 min-w-[100px] items-end">
+                    <span class="status-badge text-white ${statusColor} min-w-[70px] text-center">${request.status}</span>
+                    <div class="flex space-x-1 mt-1">${actionButtons}</div>
+                </div>
+            `;
+            queue.appendChild(requestItem);
+        });
+
+        // Attach event listeners for status updates
+        queue.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const docId = e.target.dataset.id;
+                const type = e.target.dataset.type;
+                
+                if (type === 'leave') {
+                    const newStatus = e.target.dataset.status;
+                    updateRequestStatus(docId, newStatus, 'Leave');
+                } else { // Housekeeping
+                    const currentStatus = e.target.dataset.status;
+                    let newStatus = currentStatus === 'Pending' ? 'In Progress' : 'Completed';
+                    updateRequestStatus(docId, newStatus, 'Housekeeping');
+                }
+            });
+        });
+    }
+
+
+    // --- Firestore Interaction Handlers ---
+
+    async function handleRoomClick(room) {
+        if (userRole !== 'Admin') {
+            showMessage("Room Status", `${room.room}-${room.bed} is currently ${room.isOccupied ? 'Occupied' : 'Available'}.`);
+            return;
+        }
+
+        // Admin Action: Toggle Occupancy (Immediate action without confirm)
+        const newOccupied = !room.isOccupied;
+        let updateData;
+        let message;
+
+        if (newOccupied) {
+            // Allocate to current user (for simplified demo)
+            updateData = {
+                isOccupied: true,
+                occupantId: userId,
+                occupantName: `User ${userId.substring(0, 8)}`,
+            };
+            message = `Bed ${room.room}-${room.bed} ALLOCATED to you (${userId.substring(0, 8)}).`;
+        } else {
+            // Make available
+            updateData = {
+                isOccupied: false,
+                occupantId: null,
+                occupantName: null,
+            };
+            message = `Bed ${room.room}-${room.bed} made VACANT.`;
+        }
+
+        try {
+            await updateDoc(doc(db, COLLECTIONS.ROOMS, room.id), { ...updateData, lastUpdated: Date.now() });
+            showMessage('Success', message);
+        } catch (error) {
+            console.error("Error updating room status: ", error);
+            showMessage('Error', `Failed to update room status: ${error.message}`);
+        }
+    }
+
+    async function submitRequest(e, type) {
+        e.preventDefault();
+        const room = findUserRoom();
+        if (!room) {
+            showMessage("Error", "You must be allocated a room/bed to submit a request.");
+            return;
+        }
+
+        try {
+            let data = { 
+                type: type,
+                studentId: userId,
+                studentName: `User ${userId.substring(0, 8)}`,
+                room: room.room,
+                bed: room.bed,
+                status: 'Pending',
+                timestamp: Date.now()
+            };
+
+            if (type === 'housekeeping') {
+                data.description = document.getElementById('hk-description').value;
+                data.requestType = document.getElementById('hk-type').value;
+            } else if (type === 'leave') {
+                data.startDate = document.getElementById('leave-start').value;
+                data.endDate = document.getElementById('leave-end').value;
+                data.reason = document.getElementById('leave-reason').value;
+            }
+
+            await addDoc(collection(db, COLLECTIONS.REQUESTS), data);
+            showMessage('Success', `${type === 'leave' ? 'Leave' : 'Housekeeping'} request submitted successfully!`);
+            e.target.reset();
+        } catch (error) {
+            console.error(`Error submitting ${type} request: `, error);
+            showMessage('Error', `Failed to submit request: ${error.message}`);
+        }
+    }
+
+    async function updateRequestStatus(docId, newStatus, type) {
+        try {
+            await updateDoc(doc(db, COLLECTIONS.REQUESTS, docId), {
+                status: newStatus,
+                adminUpdateTimestamp: Date.now()
+            });
+            showMessage('Update', `${type} status updated to: ${newStatus}`);
+        } catch (error) {
+            console.error("Error updating request status: ", error);
+            showMessage('Error', `Failed to update status: ${error.message}`);
+        }
+    }
+
+    // --- Data Fetching and Realtime Listeners ---
+
+    function setupRealtimeListeners() {
+        if (!isAuthReady || !db) return;
+
+        // 1. Room Availability Listener
+        const roomsQuery = query(collection(db, COLLECTIONS.ROOMS));
+        onSnapshot(roomsQuery, (snapshot) => {
+            const rooms = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            window.hostelRooms = rooms; // Store global room data
+            renderRooms(rooms);
+        }, (error) => { console.error("Error listening to rooms: ", error); });
+
+        // 2. Requests Listener
+        const requestsQuery = query(collection(db, COLLECTIONS.REQUESTS));
+        onSnapshot(requestsQuery, (snapshot) => {
+            const allRequests = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), timestamp: doc.data().timestamp || 0 }));
+            
+            // Student View
+            renderMyHistory(allRequests);
+
+            // Admin View
+            if (userRole === 'Admin') {
+                renderAdminRequests(allRequests);
+            }
+        }, (error) => { console.error("Error listening to requests: ", error); });
+    }
+
+    // --- App Setup ---
+
+    async function initializeFirebaseAndAuth() {
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+
+            if (initialAuthToken) {
+                await signInWithCustomToken(auth, initialAuthToken);
+            } else {
+                await signInAnonymously(auth);
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    userId = user.uid;
+                    document.getElementById('display-user-id').textContent = `User: ${userId.substring(0, 8)}...`;
+                    isAuthReady = true;
+
+                    // Setup default data and listeners
+                    checkAndSetupRooms();
+                    toggleView(userRole);
+                    setupRealtimeListeners(); 
+                } else {
+                    console.log("No user signed in.");
+                    userId = null;
+                }
+            });
+
+        } catch (error) {
+            console.error("Firebase Auth or Init Error:", error);
+            showMessage("Initialization Error", "Failed to connect to Firebase. Check console for details.");
+        }
+    }
+
+    // Create default rooms if the collection is empty
+    async function checkAndSetupRooms() {
+        const roomsRef = collection(db, COLLECTIONS.ROOMS);
+        const snapshot = await getDocs(roomsRef);
+        if (snapshot.empty) {
+            console.log("Setting up default room structure...");
+            try {
+                const defaultRooms = [
+                    { id: '101A', room: '101', bed: 'A', isOccupied: true, occupantId: 'initial_A', occupantName: 'Pre-A' },
+                    { id: '101B', room: '101', bed: 'B', isOccupied: false, occupantId: null, occupantName: null },
+                    { id: '102A', room: '102', bed: 'A', isOccupied: true, occupantId: 'initial_B', occupantName: 'Pre-B' },
+                    { id: '102B', room: '102', bed: 'B', isOccupied: false, occupantId: null, occupantName: null },
+                    { id: '103A', room: '103', bed: 'A', isOccupied: false, occupantId: null, occupantName: null },
+                    { id: '103B', room: '103', bed: 'B', isOccupied: false, occupantId: null, occupantName: null },
+                ];
+                for (const roomData of defaultRooms) {
+                    await setDoc(doc(db, COLLECTIONS.ROOMS, roomData.id), roomData);
+                }
+                console.log("Default rooms created successfully.");
+            } catch (error) {
+                console.error("Error setting up rooms: ", error);
+            }
+        }
+    }
+
+    // --- Event Listeners Setup ---
+    window.onload = () => {
+        initializeFirebaseAndAuth();
+
+        // Role Switcher
+        document.getElementById('role-switch-btn').addEventListener('click', () => {
+            const newRole = userRole === 'Student' ? 'Admin' : 'Student';
+            toggleView(newRole);
+        });
+
+        // Form submissions
+        document.getElementById('housekeeping-form').addEventListener('submit', (e) => submitRequest(e, 'housekeeping'));
+        document.getElementById('leave-form').addEventListener('submit', (e) => submitRequest(e, 'leave'));
+    };
+</script>
+</body>
+</html>
+

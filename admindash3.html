@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hostel Admin Dashboard</title>
+
+<style>
+/* --- GLOBAL --- */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f0f0f;
+    color: white;
+}
+
+/* --- NAVBAR --- */
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111;
+    padding: 15px 50px;
+    border-bottom: 1px solid #222;
+}
+
+nav .brand {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+nav ul {
+    display: flex;
+    list-style: none;
+}
+
+nav ul li {
+    margin: 0 18px;
+}
+
+nav ul li a {
+    text-decoration: none;
+    color: #ccc;
+    transition: 0.2s;
+}
+
+nav ul li a:hover,
+nav .active {
+    color: #4aa3ff;
+}
+
+button.logout-btn {
+    background: transparent;
+    color: white;
+    padding: 8px 18px;
+    border: 1px solid #4aa3ff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+button.logout-btn:hover {
+    background: #4aa3ff;
+}
+
+/* --- MAIN CONTAINER --- */
+.container {
+    width: 90%;
+    margin: 40px auto;
+    text-align: center;
+}
+
+.section-title {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.category-title {
+    font-size: 22px;
+    margin: 30px 0 15px;
+    text-align: left;
+    color: #4aa3ff;
+}
+
+/* --- BLOCK CARDS --- */
+.block-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.block-card {
+    background: #181818;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    text-align: left;
+}
+
+/* Occupancy Bar */
+.progress-bar {
+    background: #333;
+    border-radius: 10px;
+    width: 100%;
+    height: 12px;
+    margin: 8px 0 15px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #4aa3ff;
+    border-radius: 10px;
+}
+
+/* Warden Info */
+.warden-title {
+    margin-top: 12px;
+    font-weight: 600;
+}
+
+.warden-info {
+    font-size: 14px;
+    margin: 4px 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+    <div class="brand">[Hostel Name]</div>
+
+    <ul>
+        <li><a href="#">Home</a></li>
+        <li><a class="active" href="#">Dashboard</a></li>
+        <li><a href="#">My Room</a></li>
+        <li><a href="#">Mess Menu</a></li>
+        <li><a href="#">Contact</a></li>
+    </ul>
+
+    <button class="logout-btn" onclick="logout()">Log Out</button>
+</nav>
+
+<!-- MAIN DASHBOARD -->
+<div class="container">
+    <h2>Hostel Dashboard</h2>
+
+    <!-- GIRLS HOSTEL -->
+    <div class="category-title">👧 Girls' Hostels</div>
+    <div class="block-grid" id="girlsBlocks"></div>
+
+    <!-- BOYS HOSTEL -->
+    <div class="category-title">👦 Boys' Hostels</div>
+    <div class="block-grid" id="boysBlocks"></div>
+</div>
+
+<script>
+/* Dummy hostel data */
+const hostelData = {
+    girls: [
+        { name: "Block A - Lotus", occupied: 190, capacity: 200, warden: "Mrs. Priya Sharma", phone: "+91 98765 12345", email: "psharma@college.edu" },
+        { name: "Block B - Jasmine", occupied: 150, capacity: 180, warden: "Mrs. Nisha Verma", phone: "+91 91234 56789", email: "nverma@college.edu" }
+    ],
+    boys: [
+        { name: "Block C - Ashoka", occupied: 400, capacity: 400, warden: "Mr. Rajesh Singh", phone: "+91 91234 56789", email: "rsingh@college.edu" },
+        { name: "Block D - Cedar", occupied: 350, capacity: 380, warden: "Mr. Anil Kumar", phone: "+91 99887 66554", email: "akumar@college.edu" }
+    ]
+};
+
+/* Render Function */
+function renderBlocks(data, containerId) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+
+    data.forEach(block => {
+        const percent = Math.round((block.occupied / block.capacity) * 100);
+
+        container.innerHTML += `
+            <div class="block-card">
+                <h3>${block.name}</h3>
+                <p>Occupancy Details</p>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width:${percent}%;"></div>
+                </div>
+                
+                <p><b>Occupied:</b> ${block.occupied}</p>
+                <p><b>Vacant:</b> ${block.capacity - block.occupied}</p>
+                <p><b>Total Capacity:</b> ${block.capacity}</p>
+
+                <p class="warden-title">Warden</p>
+                <p class="warden-info">👤 ${block.warden}</p>
+                <p class="warden-info">📞 ${block.phone}</p>
+                <p class="warden-info">📧 ${block.email}</p>
+            </div>
+        `;
+    });
+}
+
+/* Load Data */
+renderBlocks(hostelData.girls, "girlsBlocks");
+renderBlocks(hostelData.boys, "boysBlocks");
+
+/* Logout Button */
+function logout() {
+    alert("Logging out...");
+    // redirect if needed
+}
+</script>
+
+</body>
+</html>

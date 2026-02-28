@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - [College Name]</title>
+    <!-- Font Awesome for icons (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Firebase SDKs -->
+    <script type="module">
+        // These global variables are provided by the environment.
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // Make sure to import all necessary Firebase functions
+        if (Object.keys(firebaseConfig).length > 0) {
+            try {
+                initializeApp(firebaseConfig);
+            } catch (e) {
+                console.error("Firebase initialization error:", e);
+            }
+        }
+    </script>
+    
+    <script type="module" src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"></script>
+
+
+    <style>
+        /* --- Global Styles (DARK THEME) --- */
+        :root {
+            --primary-color: #007bff; /* Brighter blue */
+            --secondary-color: #2a2a2e;
+            --dark-color: #e0e0e0;     
+            --light-color: #1e1e1e;    
+            --text-color: #b0b0b0;      
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            background-color: #121212; 
+            color: var(--text-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        h1, h2, h3, h4 {
+            line-height: 1.3;
+            color: var(--dark-color); 
+            margin-bottom: 15px;
+        }
+
+        a {
+            text-decoration: none;
+            color: var(--primary-color);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* --- 1. Navigation Bar --- */
+        .navbar {
+            background-color: #1e1e1e; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            padding: 1.2rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--dark-color); 
+        }
+
+        .navbar nav ul {
+            display: flex;
+            gap: 25px;
+        }
+
+        .navbar nav a {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-color); 
+            transition: color 0.3s ease;
+        }
+
+        .navbar nav a:hover {
+            color: var(--primary-color);
+        }
+        
+        .navbar nav a.active {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        /* --- Buttons --- */
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            margin: 5px;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .btn-primary-outline {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        .btn-primary-outline:hover {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+        .btn-primary:hover { background-color: #0069d9; }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: #fff;
+        }
+        .btn-success:hover { background-color: #218838; }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: #fff;
+        }
+        .btn-danger:hover { background-color: #c82333; }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: #212529;
+        }
+        .btn-warning:hover { background-color: #e0a800; }
+
+        .btn-secondary {
+            background-color: #5a5a5a;
+            color: #fff;
+        }
+        .btn-secondary:hover { background-color: #444; }
+
+
+        /* --- Admin Dashboard Specific Styles --- */
+        .main-container {
+            padding: 40px 0;
+        }
+        
+        .main-container h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 40px;
+        }
+
+        /* Stats Cards */
+        .stat-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background-color: #242424;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .stat-card i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+        }
+
+        .stat-card .info h3 {
+            font-size: 1.8rem;
+            color: #fff;
+            margin: 0;
+        }
+        
+        .stat-card .info p {
+            font-size: 1rem;
+            color: var(--text-color);
+            margin: 0;
+        }
+        
+        /* Dashboard Sections */
+        .dashboard-section {
+            background-color: #1e1e1e;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .dashboard-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+
+        /* Block Management Grid */
+        .block-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .block-card-admin {
+            background-color: #2a2a2e;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            border-left: 5px solid var(--primary-color);
+        }
+        
+        .block-card-admin h3 {
+            font-size: 1.3rem;
+            color: #fff;
+        }
+        
+        .block-card-admin p {
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+        }
+        .block-card-admin p strong {
+            color: var(--dark-color);
+        }
+        
+        .block-actions {
+            margin-top: 15px;
+        }
+
+        /* Student Management Table */
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-toolbar input[type="text"] {
+            padding: 10px;
+            width: 300px;
+            border: 1px solid #444;
+            background-color: #2a2a2e;
+            color: var(--dark-color);
+            border-radius: 5px;
+        }
+        
+        .management-table-wrapper {
+            overflow-x: auto; /* For mobile responsiveness */
+        }
+
+        .management-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+        
+        .management-table th, .management-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+        }
+        
+        .management-table th {
+            background-color: #2a2a2e;
+            color: var(--dark-color);
+        }
+        
+        .management-table tbody tr:hover {
+            background-color: #2c2c2c;
+        }
+        
+        .management-table td .btn {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        
+        /* --- Modal Styles --- */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-content {
+            background-color: #242424;
+            color: var(--text-color);
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #444;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            color: #aaa;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-btn:hover {
+            color: #fff;
+        }
+        
+        /* Modal Form */
+        .modal-form .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .modal-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .modal-form input[type="text"],
+        .modal-form input[type="tel"],
+        .modal-form select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #444;
+            background-color: #2a2a2e;
+            color: var(--dark-color);
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        .modal-footer {
+            margin-top: 30px;
+            text-align: right;
+        }
+        
+        /* Delete Confirm Modal */
+        #deleteConfirmModal .modal-content {
+            max-width: 400px;
+        }
+        #deleteConfirmModal p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+
+        /* --- Footer --- */
+        footer {
+            background-color: #1e1e1e; 
+            color: #ccc;
+            padding: 40px 0 20px 0;
+            margin-top: 60px;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            font-size: 0.9rem;
+        }
+
+        /* --- Responsive Media Queries --- */
+        @media (max-width: 480px) {
+            .navbar .container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .navbar nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .main-container h1 {
+                font-size: 2rem;
+            }
+            .table-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .table-toolbar input[type="text"] {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Navigation Bar (Admin State) -->
+    <header class="navbar">
+        <div class="container">
+            <a href="admin-dashboard.html" class="logo">[Admin Portal]</a>
+            <nav>
+                <ul>
+                    <li><a href="admin-dashboard.html" class="active">Dashboard</a></li>
+                    <li><a href="#students">Students</a></li>
+                    <li><a href="#rooms">Rooms</a></li>
+                    <li><a href="#staff">Staff</a></li>
+                    <li><a href="#complaints">Complaints</a></li>
+                </ul>
+            </nav>
+            <a href="index.html" class="btn btn-primary-outline">Log Out</a>
+        </div>
+    </header>
+
+    <!-- 2. Admin Dashboard Content -->
+    <main class="main-container container">
+        <h1>Admin Dashboard</h1>
+        
+        <!-- Quick Stats Section -->
+        <section class="stat-cards">
+            <div class="stat-card">
+                <i class="fa-solid fa-users"></i>
+                <div class="info">
+                    <h3 id="stat-total-students">0</h3>
+                    <p>Total Students</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-chart-pie"></i>
+                <div class="info">
+                    <h3 id="stat-occupancy">0%</h3>
+                    <p>Total Occupancy</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-door-open"></i>
+                <div class="info">
+                    <h3 id="stat-rooms-available">0</h3>
+                    <p>Rooms Available</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div class="info">
+                    <h3 id="stat-complaints">0</h3>
+                    <p>Pending Complaints</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Block Management Section -->
+        <section class="dashboard-section">
+            <h2>Hostel Block Management</h2>
+            <div class="block-grid" id="block-grid-container">
+                <!-- Block cards will be dynamically inserted here by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Student Management Section -->
+        <section class="dashboard-section" id="students">
+            <h2>Student Management</h2>
+            <div class="table-toolbar">
+                <input type="text" id="searchInput" placeholder="Search by name or ID...">
+                <button class="btn btn-success" id="addStudentBtn"><i class="fa-solid fa-user-plus"></i> Add New Student</button>
+            </div>
+            <div class="management-table-wrapper">
+                <table class="management-table">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Room No.</th>
+                            <th>Block</th>
+                            <th>Contact</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-table-body">
+                        <!-- Student rows will be dynamically inserted here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 3. Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 [College Name] Admin Portal. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- 4. Modals -->
+    
+    <!-- Add/Edit Student Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Student</h2>
+                <span class="close-btn" id="closeModalBtn">&times;</span>
+            </div>
+            <form id="studentForm" class="modal-form">
+                <input type="hidden" id="studentDocId" value="">
+                <div class="input-group">
+                    <label for="studentId">Student ID</label>
+                    <input type="text" id="studentId" required>
+                </div>
+                <div class="input-group">
+                    <label for="studentName">Full Name</label>
+                    <input type="text" id="studentName" required>
+                </div>
+                <div class="input-group">
+                    <label for="studentRoom">Room No.</label>
+                    <input type="text" id="studentRoom" required>
+                </div>
+                <div class="input-group">
+                    <label for="studentBlock">Block</label>
+                    <select id="studentBlock" required>
+                        <!-- Options will be populated by JS -->
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="studentContact">Contact (e.g., +91...)</label>
+                    <input type="tel" id="studentContact">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteConfirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirm Deletion</h2>
+            </div>
+            <p>Are you sure you want to delete this student? This action cannot be undone.</p>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+    
+
+    <!-- 5. Main JavaScript Logic -->
+    <script type="module">
+        // Import Firebase functions
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            signInWithCustomToken,
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            collection, 
+            addDoc, 
+            setDoc,
+            getDoc,
+            deleteDoc, 
+            onSnapshot, 
+            query,
+            getDocs
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Initialization ---
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        
+        let app, auth, db;
+        let userId;
+
+        if (Object.keys(firebaseConfig).length > 0) {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+            } catch (e) {
+                console.error("Firebase initialization error:", e);
+            }
+        } else {
+            console.error("Firebase config is missing.");
+        }
+        
+        // --- Firestore Collection Paths ---
+        const blocksCollectionPath = `/artifacts/${appId}/public/data/hostel-blocks`;
+        const studentsCollectionPath = `/artifacts/${appId}/public/data/students`;
+        
+        let allStudents = []; // Local cache for search functionality
+        let allBlocks = []; // Local cache for stats and dropdown
+
+        // --- DOM Elements ---
+        const studentTableBody = document.getElementById('student-table-body');
+        const blockGridContainer = document.getElementById('block-grid-container');
+        const searchInput = document.getElementById('searchInput');
+        
+        // Stat Cards
+        const statTotalStudents = document.getElementById('stat-total-students');
+        const statOccupancy = document.getElementById('stat-occupancy');
+        const statRoomsAvailable = document.getElementById('stat-rooms-available');
+        // (Complaints not implemented in this demo)
+        document.getElementById('stat-complaints').innerText = '0';
+        
+        // Modals
+        const studentModal = document.getElementById('studentModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const closeBtn = document.getElementById('closeModalBtn');
+        const cancelBtn = document.getElementById('cancelModalBtn');
+        const addStudentBtn = document.getElementById('addStudentBtn');
+        const studentForm = document.getElementById('studentForm');
+        
+        // Delete Modal
+        const deleteModal = document.getElementById('deleteConfirmModal');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        let docToDeleteId = null; // Store which doc to delete
+
+        // --- Authentication ---
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                console.log("User is authenticated:", user.uid);
+                userId = user.uid;
+                // Once authenticated, load all data
+                loadAllData();
+            } else {
+                console.log("User not signed in. Attempting anonymous sign-in.");
+                // As per instructions, sign in anonymously if no token
+                signInAnonymously(auth).catch((error) => {
+                    console.error("Anonymous sign-in error:", error);
+                });
+            }
+        });
+
+        // --- Main Data Loading ---
+        function loadAllData() {
+            if (!db) {
+                console.error("Firestore (db) is not initialized.");
+                return;
+            }
+            
+            // 1. Load Blocks
+            const blocksQuery = query(collection(db, blocksCollectionPath));
+            onSnapshot(blocksQuery, (snapshot) => {
+                allBlocks = []; // Clear local cache
+                blockGridContainer.innerHTML = ''; // Clear UI
+                let totalCapacity = 0;
+                let totalOccupied = 0;
+
+                snapshot.forEach(doc => {
+                    const block = doc.data();
+                    allBlocks.push(block);
+                    renderBlockCard(block);
+                    
+                    totalCapacity += Number(block.capacity) || 0;
+                    totalOccupied += Number(block.occupied) || 0;
+                });
+                
+                // Update block dropdown in modal
+                updateBlockDropdown();
+                
+                // Update stats
+                updateStats(totalOccupied, totalCapacity);
+                
+            }, (error) => console.error("Error fetching blocks:", error));
+
+            // 2. Load Students
+            const studentsQuery = query(collection(db, studentsCollectionPath));
+            onSnapshot(studentsQuery, (snapshot) => {
+                allStudents = []; // Clear local cache
+                snapshot.forEach(doc => {
+                    allStudents.push({ id: doc.id, ...doc.data() });
+                });
+                
+                // Update total students stat
+                statTotalStudents.innerText = allStudents.length;
+
+                // Render the table with the full, unfiltered list
+                renderStudentTable(allStudents);
+                
+            }, (error) => console.error("Error fetching students:", error));
+        }
+        
+        // --- Render Functions ---
+        
+        function renderBlockCard(block) {
+            const vacant = (block.capacity || 0) - (block.occupied || 0);
+            const card = document.createElement('div');
+            card.className = 'block-card-admin';
+            card.innerHTML = `
+                <h3>${block.name}</h3>
+                <p><strong>Warden:</strong> ${block.wardenName || 'N/A'}</p>
+                <p><strong>Total Capacity:</strong> ${block.capacity || 0}</p>
+                <p><strong>Occupied:</strong> ${block.occupied || 0}</p>
+                <p><strong>Vacant:</strong> ${vacant}</p>
+                <div class="block-actions">
+                    <button class="btn btn-primary btn-sm">Manage</button>
+                </div>
+            `;
+            blockGridContainer.appendChild(card);
+        }
+        
+        function renderStudentTable(students) {
+            studentTableBody.innerHTML = ''; // Clear table
+            if (students.length === 0) {
+                studentTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No students found.</td></tr>';
+                return;
+            }
+            
+            students.forEach(student => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${student.studentId}</td>
+                    <td>${student.name}</td>
+                    <td>${student.room}</td>
+                    <td>${student.block}</td>
+                    <td>${student.contact}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm edit-btn" data-id="${student.id}"><i class="fa-solid fa-pencil"></i></button>
+                        <button class="btn btn-danger btn-sm delete-btn" data-id="${student.id}"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                `;
+                studentTableBody.appendChild(tr);
+            });
+        }
+        
+        function updateStats(totalOccupied, totalCapacity) {
+            const vacant = totalCapacity - totalOccupied;
+            statRoomsAvailable.innerText = vacant;
+            
+            if (totalCapacity > 0) {
+                const occupancyPercent = Math.round((totalOccupied / totalCapacity) * 100);
+                statOccupancy.innerText = `${occupancyPercent}%`;
+            } else {
+                statOccupancy.innerText = '0%';
+            }
+        }
+        
+        function updateBlockDropdown() {
+            const select = document.getElementById('studentBlock');
+            select.innerHTML = '<option value="">Select a block</option>';
+            allBlocks.forEach(block => {
+                select.innerHTML += `<option value="${block.name}">${block.name}</option>`;
+            });
+        }
+        
+        
+        // --- Modal Handling ---
+        
+        function openModal(mode, student = null) {
+            studentForm.reset();
+            if (mode === 'add') {
+                modalTitle.innerText = 'Add New Student';
+                studentForm.dataset.mode = 'add';
+                studentForm.dataset.docId = '';
+            } 
+            // 'edit' mode is handled by the event listener
+            studentModal.style.display = 'block';
+        }
+        
+        function closeModal() {
+            studentModal.style.display = 'none';
+        }
+        
+        addStudentBtn.onclick = () => openModal('add');
+        closeBtn.onclick = closeModal;
+        cancelBtn.onclick = closeModal;
+        
+        window.onclick = (event) => {
+            if (event.target == studentModal) {
+                closeModal();
+            }
+            if (event.target == deleteModal) {
+                closeDeleteModal();
+            }
+        }
+        
+        // --- CRUD Operations ---
+        
+        // Create / Update
+        studentForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!db) return;
+            
+            const mode = studentForm.dataset.mode;
+            
+            const studentData = {
+                studentId: document.getElementById('studentId').value,
+                name: document.getElementById('studentName').value,
+                room: document.getElementById('studentRoom').value,
+                block: document.getElementById('studentBlock').value,
+                contact: document.getElementById('studentContact').value,
+            };
+
+            try {
+                if (mode === 'add') {
+                    // Add a new document
+                    const docRef = await addDoc(collection(db, studentsCollectionPath), studentData);
+                    console.log("Student added with ID:", docRef.id);
+                } else if (mode === 'edit') {
+                    // Update an existing document
+                    const docId = studentForm.dataset.docId;
+                    if (!docId) throw new Error("No document ID found for editing.");
+                    const docRef = doc(db, studentsCollectionPath, docId);
+                    await setDoc(docRef, studentData, { merge: true });
+                    console.log("Student updated with ID:", docId);
+                }
+                closeModal();
+                // No need to manually re-render, onSnapshot will do it.
+            } catch (error) {
+                console.error("Error saving student:", error);
+            }
+        });
+        
+        // Read (handled by onSnapshot)
+        
+        // Edit and Delete (Event Delegation)
+        studentTableBody.addEventListener('click', async (e) => {
+            if (!db) return;
+            
+            const target = e.target.closest('button');
+            if (!target) return;
+
+            const docId = target.dataset.id;
+            if (!docId) return;
+
+            // Handle Edit
+            if (target.classList.contains('edit-btn')) {
+                try {
+                    const docRef = doc(db, studentsCollectionPath, docId);
+                    const docSnap = await getDoc(docRef);
+                    if (docSnap.exists()) {
+                        const student = docSnap.data();
+                        
+                        // Populate modal form
+                        modalTitle.innerText = 'Edit Student';
+                        studentForm.dataset.mode = 'edit';
+                        studentForm.dataset.docId = docId;
+                        
+                        document.getElementById('studentId').value = student.studentId || '';
+                        document.getElementById('studentName').value = student.name || '';
+                        document.getElementById('studentRoom').value = student.room || '';
+                        document.getElementById('studentBlock').value = student.block || '';
+                        document.getElementById('studentContact').value = student.contact || '';
+                        
+                        studentModal.style.display = 'block';
+                    } else {
+                        console.error("No such document to edit!");
+                    }
+                } catch (error) {
+                    console.error("Error fetching student for edit:", error);
+                }
+            }
+            
+            // Handle Delete
+            if (target.classList.contains('delete-btn')) {
+                docToDeleteId = docId; // Store the id
+                deleteModal.style.display = 'block'; // Show confirmation
+            }
+        });
+        
+        // Delete Modal Logic
+        function closeDeleteModal() {
+            docToDeleteId = null;
+            deleteModal.style.display = 'none';
+        }
+        
+        cancelDeleteBtn.onclick = closeDeleteModal;
+        
+        confirmDeleteBtn.onclick = async () => {
+            if (docToDeleteId && db) {
+                try {
+                    const docRef = doc(db, studentsCollectionPath, docToDeleteId);
+                    await deleteDoc(docRef);
+                    console.log("Student deleted:", docToDeleteId);
+                } catch (error) {
+                    console.error("Error deleting student:", error);
+                } finally {
+                    closeDeleteModal();
+                    // onSnapshot will auto-update the UI
+                }
+            }
+        };
+
+        
+        // --- Search Functionality ---
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            if (searchTerm === '') {
+                renderStudentTable(allStudents); // Show all if search is empty
+                return;
+            }
+            
+            const filteredStudents = allStudents.filter(student => {
+                return student.name.toLowerCase().includes(searchTerm) || 
+                       student.studentId.toLowerCase().includes(searchTerm) ||
+                       student.room.toLowerCase().includes(searchTerm);
+            });
+            
+            renderStudentTable(filteredStudents);
+        });
+
+    </script>
+
+</body>
+</html>
